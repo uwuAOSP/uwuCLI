@@ -232,6 +232,7 @@ global_usage() {
   uwu inspect elf [选项]                   检查专有 ELF 文件
   uwu inspect soong-only [选项]            分析阻止产品切换到 Soong-only 的 package
   uwu release [选项]                      检查版本 manifest 并迁移本地开发修改
+  uwu repo discard [选项] [路径...]        逐仓库确认是否舍弃未提交的改动
 
 命令：
   product migrate lineage
@@ -284,6 +285,7 @@ Usage:
   uwu inspect elf [OPTIONS]                Check proprietary ELF files
   uwu inspect soong-only [OPTIONS]         Find packages blocking a Soong-only product
   uwu release [OPTIONS]                   Check a release manifest and migrate local work
+  uwu repo discard [OPTIONS] [PATHS...]    Review and discard uncommitted repository changes
 
 Commands:
   product migrate lineage
@@ -1462,6 +1464,9 @@ elif [[ $# -ge 2 && "$1" == kernel && "$2" == migrate ]]; then
 elif [[ $# -ge 1 && "$1" == release ]]; then
     shift
     release_main "$@"
+elif [[ $# -ge 1 && "$1" == repo ]]; then
+    shift
+    exec go -C "$SCRIPT_DIR" run ./cmd/repo "$@"
 elif [[ $# -eq 0 ]]; then
     [[ -n "$LANGUAGE" ]] || choose_language
     choose_main_action

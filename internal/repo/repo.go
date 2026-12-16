@@ -1,7 +1,7 @@
 // Copyright (C) 2026 The uwuAOSP Project
 // SPDX-License-Identifier: Apache-2.0
 
-// Package repo provides uwuCLI's repo synchronization command.
+// Package repo provides uwuCLI's commands for multi-repository workspaces.
 package repo
 
 import (
@@ -45,9 +45,17 @@ type options struct {
 	Args           []string
 }
 
-// Run executes repo sync in top, filtering out uwuAOSP projects unless the
-// caller explicitly requests them.
-func Run(args []string, out, errOut io.Writer) error {
+// Run dispatches a workspace command. The sync wrapper filters out uwuAOSP
+// projects unless the caller explicitly requests them.
+func Run(args []string, in io.Reader, out, errOut io.Writer) error {
+	if len(args) > 0 {
+		switch args[0] {
+		case "discard":
+			return runDiscard(args[1:], in, out, errOut)
+		case "sync":
+			args = args[1:]
+		}
+	}
 	parsed, err := parseOptions(args)
 	if err != nil {
 		return err
@@ -110,6 +118,7 @@ func parseOptions(args []string) (options, error) {
 
 func printUsage(out io.Writer) {
 	fmt.Fprintln(out, "Usage: uwu repo sync [SELECTORS...] [REPO SYNC OPTIONS...]")
+	fmt.Fprintln(out, "       uwu repo discard [--dry-run] [SELECTORS...]")
 	fmt.Fprintln(out, "")
 	fmt.Fprintln(out, "Sync all manifest projects except remote uwuAOSP.")
 	fmt.Fprintln(out, "The manifest is not updated during this filtered sync.")
